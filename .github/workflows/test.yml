@@ -1,0 +1,42 @@
+name: 테스트
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engine-and-ui:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:ui
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with: { name: "shots-${{ matrix.os }}", path: test/shots, if-no-files-found: ignore }
+
+  # 이전 버전을 실제로 설치한 뒤, 게시된 최신 릴리스로 업데이트되는지 확인
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=1.0.9
+      - run: node test/update.win.js dist/dalcomsZip-Setup-1.0.9.exe
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with: { name: shots-installer, path: test/shots, if-no-files-found: ignore }

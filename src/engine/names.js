@@ -70,8 +70,8 @@ function safePath(rel) {
 const isJunk = (rel) => /(^|\/)(__MACOSX(\/|$)|\.DS_Store$|Thumbs\.db$)/i.test(rel);
 
 /**
- * 윈도우 전용: zip 안의 이름이 "UTF-8인데 표시가 없는"(맥에서 만든) 경우를 찾아
- * 7z.exe에 알려줄 코드페이지를 돌려준다. 해당 없으면 null.
+ * 윈도우 전용: UTF-8 표시가 없는 zip의 이름이 실제로 UTF-8(맥에서 만든 것)인지
+ * CP949(한국어 윈도우)인지 판별해 7z.exe에 알려줄 코드페이지를 돌려준다. 해당 없으면 null.
  */
 async function sniffZipCodepage(file) {
   if (!/\.(zip|jar|cbz)$/i.test(file)) return null;
@@ -97,16 +97,23 @@ async function sniffZipCodepage(file) {
     if (cdSize > 256 * 1024 * 1024) return null;
     const cd = await read(cdSize, cdPos);
     const utf8 = new TextDecoder('utf-8', { fatal: true });
-    let found = null;
+    const cp949 = new TextDecoder('euc-kr', { fatal: true });
+    const fits = (d, raw) => { try { d.decode(raw); return true; } catch { return false; } };
+    let any = false;
+    let isUtf8 = true;
+    let isCp949 = true;
     for (let i = 0; i + 46 <= cd.length && cd.readUInt32LE(i) === 0x02014b50;) {
       const n = cd.readUInt16LE(i + 28);
       const raw = cd.subarray(i + 46, i + 46 + n);
       if (!(cd.readUInt16LE(i + 8) & 0x800) && raw.some((b) => b > 0x7f)) {
-        try { utf8.decode(raw); found = 65001; } catch { return null; }
+        any = true;
+        isUtf8 &&= fits(utf8, raw);
+        isCp949 &&= fits(cp949, raw);
       }
       i += 46 + n + cd.readUInt16LE(i + 30) + cd.readUInt16LE(i + 32);
     }
-    return found;
+    if (!any) return null;
+    return isUtf8 ? 65001 : isCp949 ? 949 : null;
   } catch { return null; } finally { await fh.close(); }
 }
 

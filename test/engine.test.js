@@ -95,7 +95,7 @@ test('파일과 폴더 이름이 겹치면 둘 다 보존', async () => {
   assert.deepEqual(await tree(at('out')), { x: 'file', 'x_2/in': 'inner' });
 });
 
-test('윈도우에서 만든 CP949 한글 이름 복원', { skip: process.platform === 'win32' }, async () => {
+test('윈도우에서 만든 CP949 한글 이름 복원', async () => {
   const cp = (hex) => Buffer.from(hex.replace(/ /g, ''), 'hex');
   // "한글폴더/사진.txt"
   const n = Buffer.concat([cp('c7d1 b1db c6fa b4f5'), Buffer.from('/'), cp('bbe7 c1f8'), Buffer.from('.txt')]);
@@ -114,10 +114,11 @@ test('맥 자소분리(NFD) 이름을 합쳐서 저장하고 같은 이름으로
   assert.deepEqual(Object.keys(t), ['사진.txt'.normalize('NFC')]);
 });
 
-test('zip 코드페이지 판별: 표시 없는 UTF-8만 65001', async () => {
+test('zip 코드페이지 판별: 표시 없는 UTF-8은 65001, 한국어 윈도우는 949', async () => {
   assert.equal(await names.sniffZipCodepage(await make('a.zip', [['사진.txt', 'a']], { utf8Flag: false })), 65001);
   assert.equal(await names.sniffZipCodepage(await make('b.zip', [['사진.txt', 'a']])), null);
-  assert.equal(await names.sniffZipCodepage(await make('c.zip', [[Buffer.from('bbe7', 'hex'), 'a']], { utf8Flag: false })), null);
+  assert.equal(await names.sniffZipCodepage(await make('c.zip', [[Buffer.from('bbe7', 'hex'), 'a']], { utf8Flag: false })), 949);
+  assert.equal(await names.sniffZipCodepage(await make('d.zip', [[Buffer.from('ff', 'hex'), 'a']], { utf8Flag: false })), null);
 });
 
 test('경로 탈출 이름과 바깥을 가리키는 링크 차단', async () => {

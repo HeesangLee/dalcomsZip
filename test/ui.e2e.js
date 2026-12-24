@@ -13,9 +13,10 @@ const z = require('../src/engine/sevenzip');
   const shots = path.join(__dirname, 'shots');
   await fs.mkdir(shots, { recursive: true });
   const cp = Buffer.concat([Buffer.from('c7d1b1db', 'hex'), Buffer.from('.txt')]);
+  const memo = Buffer.concat([Buffer.from('b8deb8f0', 'hex'), Buffer.from('.txt')]); // '메모.txt' (CP949)
   await rawZip(path.join(T, 'backup-001.zip'), [['2014/p.jpg', 'PHOTO'], ['2014/q.jpg', 'QQ'], ['메모.txt', 'one']]);
   await rawZip(path.join(T, 'backup-002.zip'), [['앨범/p.jpg', 'PHOTO'], ['메모.txt', 'two!']]);
-  await rawZip(path.join(T, 'backup-003.zip'), [[cp, 'kr'], ['메모.txt', 'one']], { utf8Flag: false });
+  await rawZip(path.join(T, 'backup-003.zip'), [[cp, 'kr'], [memo, 'one']], { utf8Flag: false });
   await fs.writeFile(path.join(T, 's.txt'), 'secret');
   const locked = (await z.compress([path.join(T, 's.txt')], path.join(T, 'locked.7z'), { format: '7z', password: 'pw1', hideNames: true })).output;
 

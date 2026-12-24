@@ -1,0 +1,120 @@
+{
+  "name": "dalcomszip",
+  "productName": "dalcomsZip",
+  "version": "1.1.0",
+  "description": "여러 압축파일을 한 번에 풀면서 중복 파일을 정리하는 압축 프로그램",
+  "main": "src/main.js",
+  "author": "dalcoms",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/engine.test.js",
+    "test:ui": "node test/ui.e2e.js",
+    "icon": "electron build/make-icon.js",
+    "dist:mac": "electron-builder --mac --arm64 --x64 --publish never",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "test:update": "node test/update.e2e.js"
+  },
+  "build": {
+    "appId": "com.dalcoms.zip",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extraResources": [
+        {
+          "from": "node_modules/7z-bin/bin/mac/${arch}",
+          "to": "7zip",
+          "filter": [
+            "7zz"
+          ]
+        },
+        {
+          "from": "build/7zip-License.txt",
+          "to": "7zip/License.txt"
+        }
+      ],
+      "artifactName": "dalcomsZip-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "node_modules/7z-bin/bin/win/${arch}",
+          "to": "7zip",
+          "filter": [
+            "7z.exe",
+            "7z.dll"
+          ]
+        },
+        {
+          "from": "build/7zip-License.txt",
+          "to": "7zip/License.txt"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "dalcomsZip-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "dalcomsZip-Portable-${version}.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "zip",
+          "7z",
+          "rar",
+          "tar",
+          "gz",
+          "tgz",
+          "bz2",
+          "xz",
+          "zst",
+          "cab",
+          "lzh"
+        ],
+        "name": "압축파일",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "HeesangLee",
+      "repo": "dalcomsZip"
+    }
+  },
+  "devDependencies": {
+    "7z-bin": "26.6.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "homepage": "https://github.com/HeesangLee/dalcomsZip",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HeesangLee/dalcomsZip.git"
+  }
+}

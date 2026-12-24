@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+<title>dalcomsZip</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+  <nav role="tablist">
+    <button role="tab" id="tab-x" aria-controls="view-x" aria-selected="true">압축 풀기</button>
+    <button role="tab" id="tab-c" aria-controls="view-c" aria-selected="false">압축하기</button>
+  </nav>
+  <span class="grow"></span>
+  <button id="u-check" class="quiet">업데이트 확인</button>
+</header>
+
+<main id="view-x" role="tabpanel" aria-labelledby="tab-x">
+  <section class="files">
+    <div class="bar">
+      <button id="x-add">압축파일 추가</button>
+      <span class="grow" id="x-sum"></span>
+      <button id="x-test" class="quiet" disabled>이상 검사</button>
+      <button id="x-clear" class="quiet" disabled>모두 비우기</button>
+    </div>
+    <div class="empty" id="x-empty">
+      <strong>압축파일을 여기로 끌어다 놓으세요</strong>
+      <span>여러 개를 한 번에 놓으면 겹치는 파일을 정리하면서 풉니다.</span>
+      <small>ZIP · 7Z · RAR · TAR · GZ · XZ · ZST · ISO · CAB · DMG 등</small>
+    </div>
+    <ul id="x-list" class="list" hidden></ul>
+  </section>
+  <aside>
+    <div class="opts">
+      <label class="field"><span>저장할 폴더</span>
+        <span class="row"><input id="x-dest" spellcheck="false"><button id="x-pick">선택</button></span>
+      </label>
+      <fieldset id="scope">
+        <legend>어떤 파일을 중복으로 볼까요?</legend>
+        <label><input type="radio" name="scope" value="path"><span><b>같은 폴더의 같은 이름만</b><small>폴더 구성을 그대로 지킵니다. 프로그램·소스코드에 안전합니다.</small></span></label>
+        <label><input type="radio" name="scope" value="name"><span><b>폴더가 달라도 이름과 내용이 같으면</b><small>사진 백업처럼 여러 앨범에 같은 사진이 있을 때 좋습니다.</small></span></label>
+        <label><input type="radio" name="scope" value="content"><span><b>이름이 달라도 내용이 같으면</b><small>가장 많이 줄어듭니다.</small></span></label>
+      </fieldset>
+      <label class="field"><span>같은 자리에 파일이 이미 있으면</span>
+        <select id="x-conflict">
+          <option value="smart">비교해서 같으면 하나만, 다르면 _2로 저장</option>
+          <option value="rename">비교 없이 모두 _2, _3으로 저장</option>
+          <option value="skip">건너뛰기</option>
+          <option value="overwrite">덮어쓰기</option>
+        </select>
+      </label>
+      <div class="checks">
+        <label><input type="checkbox" id="x-separate">압축파일마다 폴더 만들기</label>
+        <label><input type="checkbox" id="x-flatten">하위 폴더 없이 한 폴더에 모으기</label>
+        <label><input type="checkbox" id="x-junk" checked>.DS_Store 등 시스템 파일 빼기</label>
+      </div>
+      <div id="x-preview" class="preview" hidden></div>
+    </div>
+    <div class="go">
+      <button id="x-analyze" disabled>미리 분석</button>
+      <button id="x-go" class="primary" disabled>압축 풀기</button>
+    </div>
+  </aside>
+</main>
+
+<main id="view-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+  <section class="files">
+    <div class="bar">
+      <button id="c-add">파일 추가</button>
+      <button id="c-addf">폴더 추가</button>
+      <span class="grow" id="c-sum"></span>
+      <button id="c-clear" class="quiet" disabled>모두 비우기</button>
+    </div>
+    <div class="empty" id="c-empty">
+      <strong>압축할 파일이나 폴더를 끌어다 놓으세요</strong>
+      <span>맥에서 만들어도 윈도우에서 한글 이름이 깨지지 않습니다.</span>
+    </div>
+    <ul id="c-list" class="list" hidden></ul>
+  </section>
+  <aside>
+    <div class="opts">
+      <label class="field"><span>저장할 파일</span>
+        <span class="row"><input id="c-out" spellcheck="false"><button id="c-pick">폴더</button></span>
+        <small>같은 이름이 있으면 덮어쓰지 않고 _2로 저장합니다.</small>
+      </label>
+      <label class="field"><span>형식</span>
+        <select id="c-format">
+          <option value="zip">ZIP - 어디서나 열림</option>
+          <option value="7z">7Z - 가장 작게</option>
+          <option value="tar">TAR - 묶기만</option>
+          <option value="tar.gz">TAR.GZ</option>
+          <option value="tar.xz">TAR.XZ</option>
+        </select>
+      </label>
+      <label class="field"><span>압축 정도</span>
+        <select id="c-level">
+          <option value="0">압축 안 함 (사진·영상에 적합)</option>
+          <option value="1">빠르게</option>
+          <option value="5" selected>보통</option>
+          <option value="9">가장 작게 (느림)</option>
+        </select>
+      </label>
+      <label class="field"><span>나누어 저장</span>
+        <select id="c-split">
+          <option value="">나누지 않음</option>
+          <option value="10m">10MB씩</option>
+          <option value="25m">25MB씩 (메일 첨부)</option>
+          <option value="100m">100MB씩</option>
+          <option value="700m">700MB씩</option>
+          <option value="2000m">2GB씩</option>
+          <option value="4000m">4GB씩 (FAT32 USB)</option>
+        </select>
+      </label>
+      <label class="field"><span>암호 (선택)</span>
+        <input id="c-pw" type="password" autocomplete="new-password">
+        <input id="c-pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" aria-label="암호 확인">
+      </label>
+      <div class="checks">
+        <label id="c-hide-l"><input type="checkbox" id="c-hide" checked>파일 이름도 숨기기</label>
+        <label><input type="checkbox" id="c-junk" checked>.DS_Store 등 시스템 파일 빼기</label>
+      </div>
+    </div>
+    <div class="go"><button id="c-go" class="primary" disabled>압축하기</button></div>
+  </aside>
+</main>
+
+<div id="drop" hidden>여기에 놓으세요</div>
+
+<dialog id="d-work">
+  <h2 id="w-title"></h2>
+  <progress id="w-bar" max="100"></progress>
+  <p id="w-text" class="ellipsis"></p>
+  <p id="w-stats" class="muted"></p>
+  <div class="actions"><button id="w-cancel">취소</button></div>
+</dialog>
+
+<dialog id="d-pw">
+  <form method="dialog">
+    <h2>암호가 필요합니다</h2>
+    <p id="p-text" class="wrap"></p>
+    <input id="p-input" type="password" autocomplete="off" aria-label="암호">
+    <p id="p-err" class="error" hidden>암호가 맞지 않습니다. 다시 입력하세요.</p>
+    <div class="actions"><button type="button" id="p-skip">건너뛰기</button><button class="primary" value="ok">확인</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-result" class="wide">
+  <h2 id="r-title"></h2>
+  <div id="r-body"></div>
+  <div id="r-tabs" class="seg"></div>
+  <div id="r-rows" class="rows" tabindex="0"></div>
+  <div class="actions"><button id="r-save" class="quiet">결과를 CSV로 저장</button><span class="grow"></span><button id="r-close">닫기</button><button id="r-open" class="primary">폴더 열기</button></div>
+</dialog>
+
+<dialog id="d-browse" class="wide">
+  <h2 id="b-title" class="ellipsis"></h2>
+  <div class="bar"><button id="b-up" class="quiet">상위 폴더</button><span id="b-path" class="grow ellipsis muted"></span><input id="b-search" type="search" placeholder="파일 이름 찾기" aria-label="파일 이름 찾기"></div>
+  <div class="vhead"><input type="checkbox" id="b-all" aria-label="보이는 항목 모두 선택"><span>이름</span><span>크기</span><span>수정한 날짜</span></div>
+  <div id="b-rows" class="vlist"><div id="b-space"></div></div>
+  <div class="actions"><span id="b-sum" class="grow muted"></span><button id="b-close">닫기</button><button id="b-go" class="primary" disabled>선택한 항목 풀기</button></div>
+</dialog>
+
+<dialog id="d-msg"><h2 id="m-title"></h2><p id="m-text" class="wrap"></p><div class="actions"><button id="m-cancel">취소</button><button id="m-ok" class="primary">확인</button></div></dialog>
+<script src="ui.js"></script>
+</body>
+</html>

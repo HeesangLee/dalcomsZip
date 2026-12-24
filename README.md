@@ -39,6 +39,12 @@
 | `Setup.exe` | 윈도우 설치본 |
 | `Portable.exe` | 윈도우 무설치본 |
 
+맥에서는 [Homebrew](https://brew.sh)로도 설치할 수 있습니다.
+
+```bash
+brew install --cask HeesangLee/tap/dalcomszip
+```
+
 - 유료 인증서로 서명하지 않아 처음 열 때 보안 경고가 나올 수 있습니다.
 - 앱을 켤 때 GitHub에서 새 버전을 확인하고, 있으면 오른쪽 위 버튼으로 알려 줍니다. 버튼을 눌러야 설치됩니다.
 - 맥에서는 앱을 응용 프로그램 폴더로 옮겨 두어야 업데이트할 수 있습니다. 무설치본은 새 파일을 직접 받아야 합니다.
@@ -66,5 +72,6 @@ npm install
 1. `package.json`의 `version`을 올립니다.
 2. `dist`를 비우고 `npm run dist:mac`, `npm run dist:win`을 실행합니다.
 3. `v버전` 태그로 릴리스를 만들고 `dist`의 dmg, zip, exe, blockmap, `latest.yml`, `latest-mac.yml`을 모두 올립니다. yml이 빠지면 앱이 업데이트를 찾지 못합니다.
+4. [homebrew-tap](https://github.com/HeesangLee/homebrew-tap)에서 `./bump.sh 버전`을 실행하고 올립니다.
 
 압축 엔진은 [7-Zip](https://www.7-zip.org) 26입니다 (GNU LGPL, 일부 BSD, RAR 해제 코드는 unRAR 제한 조항). 사용권 문서는 앱의 `7zip/License.txt`에 들어 있습니다.

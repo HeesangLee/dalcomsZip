@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- 1.1.1 릴리스
+- [설정] Homebrew 설치 지원 (`HeesangLee/homebrew-tap`)
 - [버그수정] 한국어가 아닌 윈도우에서 CP949 한글 이름이 깨질 수 있던 문제 (`src/engine/names.js`)
 - [설정] GitHub에서 윈도우·맥 테스트 자동 실행, 윈도우 설치와 업데이트 확인 (`.github/workflows/test.yml`)
 - [기능추가] 1.1.0 업데이트 확인과 설치 (GitHub 릴리스)

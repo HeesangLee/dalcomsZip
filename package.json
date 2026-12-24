@@ -1,7 +1,7 @@
 {
   "name": "dalcomszip",
   "productName": "dalcomsZip",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "여러 압축파일을 한 번에 풀면서 중복 파일을 정리하는 압축 프로그램",
   "main": "src/main.js",
   "author": "dalcoms",
